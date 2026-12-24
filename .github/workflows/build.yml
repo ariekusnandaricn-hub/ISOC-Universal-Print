@@ -19,10 +19,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      
-
       - name: Siapkan Android
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDK" --licenses || true
+          "$SDK" "platforms;android-35" "build-tools;35.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -36,3 +37,4 @@ jobs:
         with:
           name: ISOC-Universal-Print-v2
           path: isoc-v2/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
