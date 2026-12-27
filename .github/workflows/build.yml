@@ -14,6 +14,10 @@ jobs:
       - name: Buka ZIP ISOC v3.0
         run: unzip -o ISOC-v3.0-Berdiskoan-Updated.zip -d source
 
+      - name: Perbaiki library QR
+        run: |
+          find source/isoc-v2 -name "*.java" -exec sed -i 's/com\.journeyapps\.barcodescanner\.IntentIntegrator/com.google.zxing.integration.android.IntentIntegrator/g; s/com\.journeyapps\.barcodescanner\.IntentResult/com.google.zxing.integration.android.IntentResult/g' {} +
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
