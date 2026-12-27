@@ -5,6 +5,7 @@ on: [workflow_dispatch, push]
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
@@ -13,8 +14,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-
-      - uses: android-actions/setup-android@v3
 
       - name: Install Android SDK
         run: |
@@ -29,6 +28,10 @@ jobs:
           mkdir -p source
           unzip -oq ISOC-v3.5-Unified-source.zip -d source
 
+      - name: Fix QR library
+        run: |
+          find source/isoc-v2 -name "*.java" -exec sed -i 's/com\.journeyapps\.barcodescanner\.IntentIntegrator/com.google.zxing.integration.android.IntentIntegrator/g; s/com\.journeyapps\.barcodescanner\.IntentResult/com.google.zxing.integration.android.IntentResult/g' {} +
+
       - name: Build APK
         working-directory: source/isoc-v2
         run: gradle assembleDebug -Pandroid.useAndroidX=true
@@ -38,3 +41,4 @@ jobs:
         with:
           name: ISOC-v3.5-Unified
           path: source/isoc-v2/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
