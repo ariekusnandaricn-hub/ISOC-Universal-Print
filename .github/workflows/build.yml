@@ -1,44 +1,40 @@
-name: Buat APK ISOC v3.0
+name: Build ISOC v3.5
 
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+on: [workflow_dispatch, push]
 
 jobs:
-  build:
+  apk:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
-
-      - name: Buka ZIP ISOC v3.0
-        run: unzip -o ISOC-v3.0-Berdiskoan-Updated.zip -d source
-
-      - name: Perbaiki library QR
-        run: |
-          find source/isoc-v2 -name "*.java" -exec sed -i 's/com\.journeyapps\.barcodescanner\.IntentIntegrator/com.google.zxing.integration.android.IntentIntegrator/g; s/com\.journeyapps\.barcodescanner\.IntentResult/com.google.zxing.integration.android.IntentResult/g' {} +
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Siapkan Android
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
         run: |
-          SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDK" --licenses || true
-          "$SDK" "platforms;android-35" "build-tools;35.0.0"
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Buat APK v3.0
+      - name: Extract ISOC v3.5
+        run: |
+          mkdir -p source
+          unzip -oq ISOC-v3.5-Unified-source.zip -d source
+
+      - name: Build APK
         working-directory: source/isoc-v2
         run: gradle assembleDebug -Pandroid.useAndroidX=true
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: ISOC-v3.0-Integrated
+          name: ISOC-v3.5-Unified
           path: source/isoc-v2/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
