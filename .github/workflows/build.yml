@@ -1,4 +1,4 @@
-name: Buat APK ISOC
+name: Buat APK ISOC v3.0
 
 on:
   push:
@@ -11,8 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Buka file ZIP
-        run: unzip -o ISOC-Universal-Print-v2-source.zip
+      - name: Buka ZIP ISOC v3.0
+        run: unzip -o ISOC-v3.0-Berdiskoan-Updated.zip -d source
 
       - uses: actions/setup-java@v4
         with:
@@ -29,12 +29,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Buat APK
-        working-directory: isoc-v2
+      - name: Buat APK v3.0
+        working-directory: source/isoc-v2
         run: gradle assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ISOC-Universal-Print-v2
-          path: isoc-v2/app/build/outputs/apk/debug/*.apk
+          name: ISOC-v3.0-Integrated
+          path: source/isoc-v2/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
